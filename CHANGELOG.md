@@ -2,12 +2,18 @@
 
 ## Unreleased
 
+## Version 0.3.1 - Vale upstream move and TypeScript 7 build fix (2026-12-01)
+
 ### Changed
 
 - Install help links now point to Vale's new home, `vale-cli/vale`.
 - CI tests against Vale 3.29.0 (was 3.27.0). Vale 3.28/3.29 read reStructuredText,
   AsciiDoc, Markdoc, LaTeX and Typst without extra tools, so `text_file_ext`
   accepts those too (`rst`, `adoc`, `tex`, `typ`).
+
+### Fixed
+
+- The build works with TypeScript 7 (`tsconfig.json` now lists `types: ["node"]`).
 
 ## Version 0.3.0 - Rule tools, resources and hardening (2026-11-25)
 
