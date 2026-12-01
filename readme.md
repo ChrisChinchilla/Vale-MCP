@@ -434,7 +434,7 @@ Lint AI-generated text against Vale style rules before it's written to a file or
     Used as the value to Vale's `--ext` argument.
     If not specified, the `--ext` argument is not used.
     The format for this value is an optional leading dot followed by letters and digits,
-    such as: "md", ".md", "txt", ".txt", or "docx"
+    such as: "md", ".md", "txt", ".txt", "rst", "adoc", "tex", "typ", or "docx"
 - `config_path` (optional): The path to the config file to use.
     If not specified, the server's configured path is used.
 - `min_severity`, `max_issues` (optional): as for `check_file`

@@ -92,7 +92,7 @@ function getInstallationInstructions() {
                 {
                     name: "Download binary",
                     command: "Download from GitHub releases",
-                    url: "https://github.com/errata-ai/vale/releases",
+                    url: "https://github.com/vale-cli/vale/releases",
                 },
             ];
             break;
@@ -105,7 +105,7 @@ function getInstallationInstructions() {
                 {
                     name: "Download binary",
                     command: "Download from GitHub releases and add to PATH",
-                    url: "https://github.com/errata-ai/vale/releases",
+                    url: "https://github.com/vale-cli/vale/releases",
                 },
             ];
             break;
@@ -122,7 +122,7 @@ function getInstallationInstructions() {
                 {
                     name: "Download binary",
                     command: "Download from GitHub releases",
-                    url: "https://github.com/errata-ai/vale/releases",
+                    url: "https://github.com/vale-cli/vale/releases",
                 },
             ];
             break;
@@ -131,7 +131,7 @@ function getInstallationInstructions() {
                 {
                     name: "Download binary",
                     command: "Download from GitHub releases",
-                    url: "https://github.com/errata-ai/vale/releases",
+                    url: "https://github.com/vale-cli/vale/releases",
                 },
             ];
     }

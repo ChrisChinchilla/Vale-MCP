@@ -13,7 +13,7 @@ jobs:
                   node-version: 22
             - name: "Install Vale"
               run: |
-                  curl -sSL https://github.com/errata-ai/vale/releases/download/v3.27.0/vale_3.27.0_Linux_64-bit.tar.gz | tar -xz vale
+                  curl -sSL https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_64-bit.tar.gz | tar -xz vale
                   sudo mv vale /usr/local/bin/
             - run: npm ci
             - run: npm test
