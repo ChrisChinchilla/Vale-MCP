@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added
+
+- Install packages for more clients, all generated from one source
+  (`packaging/metadata.json`, `package.json` and the server itself):
+  a Claude Desktop `.mcpb` bundle (attached to each GitHub release), a Claude
+  Code plugin and marketplace, a Cursor plugin, a Codex plugin, a Gemini CLI
+  extension, MCP Registry (`server.json`), Smithery and Glama listings. The
+  server's prompts also become slash commands.
+- `npm run package` regenerates the manifests, `npm run package:check` fails if
+  they are stale (CI runs it), `npm run package:mcpb` builds the bundle.
+- The publish workflow now also uploads the `.mcpb` and publishes stable
+  releases to the MCP Registry, in separate jobs after npm.
+
 ## Version 0.3.1 - Vale upstream move and TypeScript 7 build fix (2026-12-01)
 
 ### Changed

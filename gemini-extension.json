@@ -1,0 +1,15 @@
+{
+  "name": "vale-mcp",
+  "version": "0.3.1",
+  "description": "Prose linting with Vale for AI assistants",
+  "mcpServers": {
+    "vale": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "vale-mcp@latest"
+      ]
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

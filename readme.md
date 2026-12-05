@@ -128,6 +128,63 @@ For debug mode:
 
 Restart Claude Desktop after updating the configuration.
 
+### Claude Desktop one-click bundle
+
+Each [GitHub release](https://github.com/ChrisChinchilla/Vale-MCP/releases) attaches a `vale-mcp-<version>.mcpb` file. Open it with Claude Desktop (or drag it into Settings, Extensions) to install without editing any JSON. You still need [Vale](https://vale.sh/) installed.
+
+### Claude Code plugin
+
+```bash
+/plugin marketplace add ChrisChinchilla/Vale-MCP
+/plugin install vale-mcp@vale-mcp
+```
+
+This adds the MCP server plus the `/vale-mcp:fix-style-issues`, `/vale-mcp:review-text` and `/vale-mcp:explain-style-rule` commands.
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/ChrisChinchilla/Vale-MCP
+```
+
+### Codex CLI
+
+Add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.vale]
+command = "npx"
+args = ["-y", "vale-mcp@latest"]
+```
+
+### Windsurf
+
+Add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{ "mcpServers": { "vale": { "command": "npx", "args": ["-y", "vale-mcp@latest"] } } }
+```
+
+### Zed
+
+Add to your Zed `settings.json`:
+
+```json
+{ "context_servers": { "vale": { "source": "custom", "command": "npx", "args": ["-y", "vale-mcp@latest"] } } }
+```
+
+### Cursor plugin
+
+This repository is also a Cursor plugin (`.cursor-plugin/`). The install badge at the top still works for a plain MCP-only install.
+
+### Registries
+
+The server is published to the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.ChrisChinchilla/vale-mcp`.
+
+### Claude.ai web and ChatGPT
+
+These only accept remote (HTTPS) MCP servers, and Vale MCP runs locally next to your Vale install, so they aren't supported.
+
 ### VS Code (GitHub Copilot)
 
 [<img src="https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF" alt="Install in VS Code">](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vale%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522vale-mcp%2540latest%2522%255D%257D) [<img alt="Install in VS Code Insiders" src="https://img.shields.io/badge/VS_Code_Insiders-VS_Code_Insiders?style=flat-square&label=Install%20Server&color=24bfa5">](https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vale%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522vale-mcp%2540latest%2522%255D%257D)

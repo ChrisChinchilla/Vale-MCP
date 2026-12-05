@@ -1,0 +1,21 @@
+{
+  "name": "vale-mcp",
+  "displayName": "Vale",
+  "version": "0.3.1",
+  "description": "Prose linting with Vale for AI assistants",
+  "author": {
+    "name": "Chris Chinchilla",
+    "url": "https://github.com/ChrisChinchilla"
+  },
+  "homepage": "https://github.com/ChrisChinchilla/Vale-MCP",
+  "repository": "https://github.com/ChrisChinchilla/Vale-MCP",
+  "license": "MIT",
+  "keywords": [
+    "vale",
+    "linting",
+    "prose",
+    "style-guide",
+    "documentation",
+    "writing"
+  ]
+}

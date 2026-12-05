@@ -11,6 +11,23 @@ Keep entries short — a few lines, not a report.
 
 ---
 
+## 2026-12-05 — Multi-client packaging from one source
+
+Added plugins/extensions for Claude Desktop (.mcpb), Claude Code, Cursor,
+Codex, Gemini CLI, MCP Registry, Smithery, Glama. Decision: generate all
+manifests from `packaging/metadata.json` + `package.json` + the built server's
+own `listTools`/`listPrompts` (script spawns it over MCP), so nothing is typed
+twice; `--check` in CI/tests keeps committed output honest. Plugins use
+`vale-mcp@latest`, not a pinned version, because the prerelease skill bumps
+`package.json` on `main` and a pin would ship an rc to plugin users.
+Claude.ai web / ChatGPT skipped: they need remote HTTPS and Vale is a local
+binary (owner chose "local only"). Gotchas: the sandbox could not reach
+modelcontextprotocol.io or cursor.com docs, so the registry `server.json`
+schema date, Cursor/Codex manifest fields, Smithery format and the
+`io.github.ChrisChinchilla` casing are from search snippets, not verified; the
+.mcpb manifest IS verified by `mcpb validate`. Registry/OIDC publish and the
+mcp-publisher download URL are untested until the first real release.
+
 ## 2026-11-19 — Audit cleanup A5/A7/A8
 
 A5: `assertPathAllowed` used `rel.startsWith("..")`, which also matched a
