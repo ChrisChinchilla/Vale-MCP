@@ -18,17 +18,15 @@ Tick boxes as you go and add notes under any item.
 | PulseMCP | Submissions paused | - | Waiting |
 | Codex / ChatGPT directory | Approved partners only | - | Not open |
 
-## 1. Merge the fixes (do this first)
+## 1. Merge the fixes
 
-PR #51 merged only the first packaging commit. The later fixes are not on
-`main` yet. Until they are, `main` has the bug where a blank config setting
-reports no issues in the `.mcpb`, so don't cut a release.
+Done: the fixes are on `main` with both CI jobs green.
 
-- [ ] Commit the fixes on a new branch and open a PR.
-- [ ] CI green on both jobs. This is the first run of the Windows job.
-- [ ] Install the rebuilt `.mcpb` in Claude Desktop (remove the old one first),
+- [x] Commit the fixes on a new branch and open a PR.
+- [x] CI green on both jobs. This is the first run of the Windows job.
+- [x] Install the rebuilt `.mcpb` in Claude Desktop (remove the old one first),
       leave the config field empty and lint a file.
-- [ ] Merge.
+- [x] Merge.
 
 ## 2. Release
 
