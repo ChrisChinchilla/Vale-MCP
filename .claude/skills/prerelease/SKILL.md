@@ -40,6 +40,10 @@ step, so only do it when the user has asked for it.
 
 1. `git checkout -b prerelease/X.Y.Z-rc.N`
 2. `npm version X.Y.Z-rc.N --no-git-tag-version`
+   The `version` script also rebuilds and regenerates every plugin/registry
+   manifest (`npm run package`); commit those changes in the same PR. CI fails
+   (`npm run package:check`) and the publish workflow's `.mcpb`/registry jobs
+   refuse if they are stale.
 3. Leave `CHANGELOG.md` headings alone: `## Unreleased` stays, because the
    changelog is only finalized by the stable release.
 4. `npm test` (rebuilds `build/`; CI fails if `build/` differs from `src/`).

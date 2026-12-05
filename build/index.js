@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { checkValeInstalled, checkFile, checkText, syncValeStyles, checkDirectory, listRules, explainRule, getValeSetup, isSupportedValeVersion } from "./vale-runner.js";
-import { loadConfig, verifyConfigFile, resolveConfigPath, findValeIniInWorkingDir, assertPathAllowed, } from "./config.js";
+import { configuredConfigPath, assertPathAllowed, } from "./config.js";
 import * as path from "path";
 import * as fs from "fs";
 import { fileURLToPath } from "url";
@@ -34,10 +34,10 @@ Options:
 The server communicates via stdio for MCP protocol.
 
 Configuration priority:
-  1. Per-file: Config discovered from file's directory (check_file)
-  2. Server-wide: VALE_CONFIG_PATH environment variable
-  3. Working directory: .vale.ini in process.cwd()
-  4. Vale defaults: Global config or built-in rules
+  1. config_path passed to a tool
+  2. VALE_CONFIG_PATH, only if you set it
+  3. Vale's own search: upward from the checked file or folder, then your
+     home directory / global config
 
 Environment variables:
   VALE_CONFIG_PATH    Path to specific .vale.ini file (overrides auto-detection)
@@ -69,9 +69,6 @@ function debug(...args) {
         console.error("[DEBUG]", new Date().toISOString(), ...args);
     }
 }
-// Server configuration
-const config = loadConfig();
-let valeConfigPath;
 /**
  * Get platform-specific installation instructions for Vale
  */
@@ -249,7 +246,7 @@ const server = new McpServer({
     version: VERSION,
 });
 server.registerTool("vale_status", {
-    description: "Check if Vale (vale.sh) is installed and accessible. Use this first if other Vale tools fail. Returns installation status, version if available, installation instructions for the current platform, and (when installed) the active config path, declared packages and installed styles.",
+    description: "Check if Vale (vale.sh) is installed and accessible. Use this first if other Vale tools fail. Returns installation status, version if available, installation instructions for the current platform, and (when installed) the active config path, declared packages, installed styles and any config error.",
     annotations: {
         readOnlyHint: true,
         openWorldHint: false,
@@ -258,7 +255,7 @@ server.registerTool("vale_status", {
     debug("Checking Vale installation status...");
     const valeCheck = await checkValeInstalled();
     debug(`Vale installed: ${valeCheck.installed}, version: ${valeCheck.version}`);
-    const setup = valeCheck.installed ? await getValeSetup(valeConfigPath) : undefined;
+    const setup = valeCheck.installed ? await getValeSetup() : undefined;
     return {
         content: [
             {
@@ -268,6 +265,8 @@ server.registerTool("vale_status", {
                     version: valeCheck.version,
                     platform: process.platform,
                     config_path: setup ? setup.configPath ?? null : undefined,
+                    config_files: setup?.configFiles,
+                    config_error: setup?.error,
                     packages: setup?.packages,
                     installed_styles: setup?.installedStyles,
                     installation_instructions: valeCheck.installed
@@ -289,7 +288,7 @@ server.registerTool("vale_sync", {
         config_path: z
             .string()
             .optional()
-            .describe("Optional path to .vale.ini file. If not provided, uses the server's configured path or searches in the current directory."),
+            .describe("Optional path to .vale.ini file. If not provided, uses VALE_CONFIG_PATH if set, otherwise Vale's own .vale.ini search."),
     },
     annotations: {
         readOnlyHint: false,
@@ -301,8 +300,7 @@ server.registerTool("vale_sync", {
     const missing = await valeMissingResponse();
     if (missing)
         return missing;
-    const effectiveConfigPath = config_path || valeConfigPath;
-    const syncResult = await syncValeStyles(effectiveConfigPath);
+    const syncResult = await syncValeStyles(config_path);
     debug(`vale_sync result - success: ${syncResult.success}`);
     if (syncResult.success) {
         return {
@@ -348,7 +346,7 @@ server.registerTool("check_file", {
         config_path: z
             .string()
             .optional()
-            .describe("Optional path to .vale.ini file. If not provided, Vale will search for .vale.ini starting from the file's directory and moving upward through parent directories."),
+            .describe("Optional path to .vale.ini file. If not provided, uses VALE_CONFIG_PATH if set, otherwise Vale searches upward from the file's directory, then the user's global config."),
         ...filterInputSchema,
     },
     annotations: {
@@ -385,7 +383,7 @@ server.registerTool("check_text", {
         config_path: z
             .string()
             .optional()
-            .describe("Optional path to .vale.ini file. If not provided, uses the server's configured path or searches in the current directory."),
+            .describe("Optional path to .vale.ini file. If not provided, uses VALE_CONFIG_PATH if set, otherwise Vale's own .vale.ini search."),
         ...filterInputSchema,
     },
     annotations: {
@@ -398,10 +396,7 @@ server.registerTool("check_text", {
     if (missing)
         return missing;
     try {
-        // Use the provided config_path if given, otherwise fall back to the
-        // server's configured path since there's no file directory to search from
-        const effectiveConfigPath = config_path !== undefined ? config_path : valeConfigPath;
-        const result = await checkText(text, text_file_ext, effectiveConfigPath, {
+        const result = await checkText(text, text_file_ext, config_path, {
             minSeverity: min_severity,
             maxIssues: max_issues,
         });
@@ -459,7 +454,7 @@ server.registerTool("list_rules", {
         config_path: z
             .string()
             .optional()
-            .describe("Optional path to .vale.ini file. If not provided, uses the server's configured path or searches in the current directory."),
+            .describe("Optional path to .vale.ini file. If not provided, uses VALE_CONFIG_PATH if set, otherwise Vale's own .vale.ini search."),
     },
     annotations: {
         readOnlyHint: true,
@@ -471,7 +466,7 @@ server.registerTool("list_rules", {
     if (missing)
         return missing;
     try {
-        const { rules, total, truncated } = await listRules(config_path ?? valeConfigPath, style, max_rules);
+        const { rules, total, truncated } = await listRules(config_path, style, max_rules);
         const lines = rules.map((r) => {
             const enabled = r.sections.some((s) => s.enabled) ? "" : " [disabled]";
             const detail = [r.level, r.extends].filter(Boolean).join(", ");
@@ -500,7 +495,7 @@ server.registerTool("explain_rule", {
         config_path: z
             .string()
             .optional()
-            .describe("Optional path to .vale.ini file. If not provided, uses the server's configured path or searches in the current directory."),
+            .describe("Optional path to .vale.ini file. If not provided, uses VALE_CONFIG_PATH if set, otherwise Vale's own .vale.ini search."),
     },
     annotations: {
         readOnlyHint: true,
@@ -512,7 +507,7 @@ server.registerTool("explain_rule", {
     if (missing)
         return missing;
     try {
-        const result = await explainRule(rule, config_path ?? valeConfigPath);
+        const result = await explainRule(rule, config_path);
         const where = result.rule.sections
             .map((s) => `- \`${s.glob}\`: ${s.enabled ? "enabled" : "disabled"}${s.level ? ` (${s.level})` : ""}`)
             .join("\n");
@@ -532,30 +527,33 @@ server.registerTool("explain_rule", {
 });
 server.registerResource("vale-config", "vale://config", {
     title: "Active Vale configuration",
-    description: "The .vale.ini the server is using (from VALE_CONFIG_PATH or the working directory), so you can see which styles and settings apply.",
+    description: "The .vale.ini files in use (VALE_CONFIG_PATH if set, otherwise those Vale finds from the server's directory), so you can see which styles and settings apply.",
     mimeType: "text/plain",
 }, async (uri) => {
-    if (!valeConfigPath) {
-        return {
-            contents: [
-                {
-                    uri: uri.href,
-                    mimeType: "text/plain",
-                    text: "No .vale.ini was found at server start (checked VALE_CONFIG_PATH and the working directory). Vale will use its defaults or search upward from each file.",
-                },
-            ],
-        };
+    const { configFiles, error } = await getValeSetup();
+    const reply = (text) => ({ contents: [{ uri: uri.href, mimeType: "text/plain", text }] });
+    const problem = error ? `Vale could not load the config: ${error}` : "";
+    if (!configFiles.length) {
+        return reply(`No .vale.ini was found (VALE_CONFIG_PATH is not set and Vale's search found none). Files are still checked against any .vale.ini found from their own folder.\n${problem}`);
     }
-    await assertPathAllowed(valeConfigPath);
-    return {
-        contents: [
-            {
-                uri: uri.href,
-                mimeType: "text/plain",
-                text: `# ${valeConfigPath}\n${await fs.promises.readFile(valeConfigPath, "utf-8")}`,
-            },
-        ],
-    };
+    let denied;
+    let allowed = 0;
+    const parts = [];
+    for (const file of configFiles) {
+        try {
+            await assertPathAllowed(file);
+        }
+        catch (e) {
+            denied = e;
+            parts.push(`# ${file}\n(not shown: outside VALE_ALLOWED_ROOTS)`);
+            continue;
+        }
+        allowed++;
+        parts.push(`# ${file}\n${await fs.promises.readFile(file, "utf-8").catch(() => "(could not be read)")}`);
+    }
+    if (!allowed)
+        throw denied;
+    return reply([problem, ...parts].filter(Boolean).join("\n\n"));
 });
 const userPrompt = (text) => ({
     messages: [{ role: "user", content: { type: "text", text } }],
@@ -625,41 +623,10 @@ async function initializeValeConfig() {
         return;
     }
     console.error(`Vale version: ${valeCheck.version}`);
-    // Priority 1: Check for VALE_CONFIG_PATH environment variable
-    if (config.configPath) {
-        const resolvedPath = resolveConfigPath(config.configPath);
-        if (await verifyConfigFile(resolvedPath)) {
-            valeConfigPath = resolvedPath;
-            console.error(`Using Vale config from VALE_CONFIG_PATH: ${valeConfigPath}`);
-            return;
-        }
-        else {
-            console.error(`WARNING: VALE_CONFIG_PATH points to non-existent file: ${config.configPath}`);
-        }
-    }
-    // Priority 2: Check for .vale.ini in the current working directory
-    const workingDirConfig = await findValeIniInWorkingDir();
-    if (workingDirConfig) {
-        // Use .vale.ini from working directory
-        valeConfigPath = workingDirConfig;
-        console.error(`Using .vale.ini from working directory: ${valeConfigPath}`);
-    }
-    else {
-        // No .vale.ini found - warn but continue
-        console.error("WARNING: No .vale.ini file found in the current working directory");
-        console.error(`Current working directory: ${process.cwd()}`);
-        console.error("");
-        console.error("Vale will use default settings or search parent directories.");
-        console.error("For best results, create a .vale.ini file in your project directory.");
-        console.error("");
-        console.error("Example .vale.ini:");
-        console.error("  StylesPath = styles");
-        console.error("  Packages = write-good, proselint");
-        console.error("");
-        console.error("  [*]");
-        console.error("  BasedOnStyles = write-good, proselint");
-        console.error("");
-    }
+    const configured = configuredConfigPath();
+    console.error(configured
+        ? `Using Vale config from VALE_CONFIG_PATH: ${configured}`
+        : "VALE_CONFIG_PATH not set: Vale will find .vale.ini itself");
 }
 /**
  * Main entry point

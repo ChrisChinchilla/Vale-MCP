@@ -160,7 +160,7 @@ test("exposes the active config as a resource", async () => {
 
 test("the config resource explains when there is no config, and honours VALE_ALLOWED_ROOTS", async () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), "vale-mcp-e2e-"));
-  const noConfig = await connect({ VALE_CONFIG_PATH: "" }, empty);
+  const noConfig = await connect({ VALE_CONFIG_PATH: "", HOME: empty, USERPROFILE: empty, XDG_CONFIG_HOME: empty }, empty);
   try {
     const r = await noConfig.readResource({ uri: "vale://config" });
     assert.match(r.contents[0].text, /No \.vale\.ini was found/);
@@ -238,4 +238,47 @@ test("every Vale tool reports a missing Vale, and recovers when it appears", asy
   } finally {
     await noVale.close();
   }
+});
+
+test("blank VALE_CONFIG_PATH leaves discovery to Vale; a set one is used; a wrong one errors", async () => {
+  // Only a home-directory config, and a file outside the home tree
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vale-mcp-home-"))); // macOS /var is a symlink
+  const home = path.join(tmp, "home");
+  const work = path.join(tmp, "work");
+  fs.mkdirSync(path.join(home, "styles"), { recursive: true });
+  fs.mkdirSync(work);
+  fs.cpSync(path.join(fixtures, "styles"), path.join(home, "styles"), { recursive: true });
+  fs.writeFileSync(path.join(home, ".vale.ini"), "StylesPath = styles\nMinAlertLevel = suggestion\n[*.md]\nBasedOnStyles = Test\n");
+  fs.writeFileSync(path.join(work, "a.md"), "A foobaz.\n");
+  const homeEnv = { HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: "" };
+  const run = async (VALE_CONFIG_PATH, fn) => {
+    const c = await connect({ ...homeEnv, VALE_CONFIG_PATH }, work);
+    try {
+      await fn(c);
+    } finally {
+      await c.close();
+    }
+  };
+  const check = (c) => c.callTool({ name: "check_file", arguments: { path: path.join(work, "a.md") } });
+
+  await run("", async (c) => {
+    assert.equal((await check(c)).structuredContent.summary.total, 1);
+    const status = JSON.parse(text(await c.callTool({ name: "vale_status", arguments: {} })));
+    assert.match(status.config_path, /home[\\/]\.vale\.ini$/);
+  });
+  // Relative to the server's cwd, although Vale runs from the file's directory
+  await run(path.relative(work, path.join(fixtures, ".vale.ini")), async (c) => {
+    const r = await c.readResource({ uri: "vale://config" });
+    assert.match(r.contents[0].text, /fixtures[\\/]\.vale\.ini/);
+    assert.ok(!(await check(c)).isError);
+  });
+  await run(path.join(tmp, "missing.ini"), async (c) => {
+    const r = await check(c);
+    assert.equal(r.isError, true);
+    assert.match(text(r), /does not exist/);
+    const status = JSON.parse(text(await c.callTool({ name: "vale_status", arguments: {} })));
+    assert.match(status.config_error, /does not exist/);
+    const resource = await c.readResource({ uri: "vale://config" });
+    assert.match(resource.contents[0].text, /could not load the config[\s\S]*does not exist/);
+  });
 });

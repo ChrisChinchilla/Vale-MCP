@@ -18,6 +18,24 @@ jobs:
             - run: npm ci
             - run: npm test
             - run: npm audit --omit=dev
+            # Plugin/extension/registry manifests are generated; they must match package.json and the server
+            - name: "Check generated packages are up to date"
+              run: npm run package:check
+            - name: "Build the Claude Desktop bundle (.mcpb)"
+              run: npm run package:mcpb
             # build/ is committed and ships to npm, so it must match src/
             - name: "Check build/ is up to date"
               run: git diff --exit-code -- build
+
+    # Packaging must also work on Windows. The full test suite stays Linux-only.
+    package-windows:
+        runs-on: "windows-latest"
+        steps:
+            - uses: "actions/checkout@v7"
+            - uses: "actions/setup-node@v7"
+              with:
+                  node-version: 22
+            - run: npm ci
+            - run: npm run build
+            - run: node --test test/packaging.test.mjs
+            - run: npm run package:mcpb

@@ -1,20 +1,8 @@
-import { ValeServerConfig } from "./types.js";
 /**
- * Loads configuration from environment variables
+ * The config the user set explicitly, absolute (Vale runs from other directories).
+ * Empty counts as unset: the .mcpb passes "" for a blank setting.
  */
-export declare function loadConfig(): ValeServerConfig;
-/**
- * Checks if a .vale.ini file exists in the current working directory (async)
- */
-export declare function findValeIniInWorkingDir(): Promise<string | null>;
-/**
- * Verifies that a Vale config file exists and is readable (async)
- */
-export declare function verifyConfigFile(configPath: string): Promise<boolean>;
-/**
- * Gets the absolute path for a config file
- */
-export declare function resolveConfigPath(configPath: string): string;
+export declare function configuredConfigPath(): string | undefined;
 export declare class PathNotAllowedError extends Error {
 }
 /**

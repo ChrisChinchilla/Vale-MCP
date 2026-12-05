@@ -9,13 +9,17 @@
     "vale-mcp": "build/index.js"
   },
   "scripts": {
-    "build": "tsc && chmod 755 build/index.js",
+    "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', 0o755)\"",
     "watch": "tsc --watch",
     "start": "node build/index.js",
     "install:global": "npm link",
     "uninstall:global": "npm unlink -g vale-mcp",
     "prepublishOnly": "npm run build",
-    "test": "npm run build && node --test \"test/*.test.mjs\""
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "package": "npm run build && node scripts/build-packages.mjs",
+    "package:check": "node scripts/build-packages.mjs --check",
+    "package:mcpb": "npm run build && node scripts/pack-mcpb.mjs",
+    "version": "npm run package"
   },
   "files": [
     "build",
@@ -46,5 +50,6 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
-  }
+  },
+  "mcpName": "io.github.ChrisChinchilla/vale-mcp"
 }

@@ -15,15 +15,32 @@ linting to AI coding assistants (Claude Desktop, Cursor, etc.) over stdio.
   detection, `check_file`, `check_text`, `vale sync`. Vale runs with a
   different cwd than the server, so any path passed to it (especially
   `config_path`) must be made absolute first.
-- `src/config.ts` — config discovery/loading (`VALE_CONFIG_PATH` env var,
-  upward search for `.vale.ini`) and `assertPathAllowed` (`VALE_ALLOWED_ROOTS`).
+- `src/config.ts` — `configuredConfigPath` (`VALE_CONFIG_PATH`, empty = unset)
+  and `assertPathAllowed` (`VALE_ALLOWED_ROOTS`). Config discovery is Vale's own.
 - `src/types.ts` — shared TypeScript types.
 - Build output goes to `build/` (compiled JS is committed — the `bin` entry
   point `vale-cli` points at `build/index.js`).
 
+### Packaging and distribution
+
+- `packaging/metadata.json` is the only hand-edited source for manifests;
+  `scripts/build-packages.mjs` spawns the **built** server, reads its tools and
+  prompts over MCP, and writes the committed manifests (`.claude-plugin/`,
+  `.cursor-plugin/`, `.codex-plugin/`, `mcp.json`, `commands/`,
+  `gemini-extension.json`, `GEMINI.md`, `server.json`,
+  `glama.json`). Never edit those by hand; run `npm run package`.
+  `npm version` runs it automatically (`version` script). CI and
+  `test/packaging.test.mjs` fail if they are stale.
+- Plugins launch `npx -y vale-mcp@latest` (not a pinned version, so a
+  prerelease bump on `main` doesn't push an rc to plugin users). Only
+  `server.json` pins the version, as the registry requires.
+- The `.mcpb` is built in `dist/` (gitignored) by `npm run package:mcpb` and
+  uploaded by the `mcpb` job in `publish.yml`; the `registry` job publishes
+  `server.json` for stable releases only.
+
 ### Resources and prompts
 
-- Resource `vale://config` — the active `.vale.ini` (uses `valeConfigPath`,
+- Resource `vale://config` — the active `.vale.ini` (from `getValeSetup`,
   checked with `assertPathAllowed`).
 - Prompts `fix_style_issues`, `review_text`, `explain_style_rule` — plain
   instruction templates that tell the assistant which tools to call; they
@@ -48,10 +65,12 @@ linting to AI coding assistants (Claude Desktop, Cursor, etc.) over stdio.
 
 ### Config resolution priority
 
-1. Per-file discovery from the file's own directory (`check_file`)
-2. `VALE_CONFIG_PATH` env var
-3. `.vale.ini` in `process.cwd()`
-4. Vale's own defaults / upward search
+1. `config_path` passed to a tool
+2. `VALE_CONFIG_PATH`, only if set and non-empty
+3. Vale's own search (upward from the target, then the user's global config)
+
+Never let the Vale process see `VALE_CONFIG_PATH`; `runVale` turns it into
+`--config`. See history before changing this.
 
 ## Commands
 
@@ -74,6 +93,8 @@ MCP client, so new tools/inputs in `src/index.ts` should get a test there. CI al
 - Requires Node >= 22 and Vale >= 3.0 (see readme.md for install docs).
 - `build/` is committed to the repo (it ships via `files` in package.json) —
   keep it in sync with `src/` when committing source changes.
+- Release and marketplace tasks live in `MARKETPLACES.md`, other work in
+  `ROADMAP.md`; tick them off as they're done.
 - Release-facing changes go in `CHANGELOG.md`. Project-internal reasoning,
   decisions, and session history go in [.claude/history.md](.claude/history.md)
   — check it before touching `check_text`/stdin handling or config discovery,

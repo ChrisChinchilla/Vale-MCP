@@ -115,16 +115,15 @@ export interface ListRulesResult {
  * Details of the Vale setup the server is using
  */
 export interface ValeSetupInfo {
+    /** The set config, otherwise the most specific one Vale found */
     configPath?: string;
-    /** Packages declared in the config's Packages line */
+    /** Every config file Vale combined, global first */
+    configFiles: string[];
+    /** Why Vale could not load the config */
+    error?: string;
+    /** Packages declared in the configs' Packages lines */
     packages: string[];
     /** Style directories found on the StylesPath */
     installedStyles: string[];
-}
-/**
- * Server configuration options
- */
-export interface ValeServerConfig {
-    configPath?: string;
 }
 //# sourceMappingURL=types.d.ts.map

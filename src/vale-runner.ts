@@ -14,7 +14,7 @@ import {
   ListRulesResult,
   ValeSetupInfo,
 } from "./types.js";
-import { assertPathAllowed, PathNotAllowedError } from "./config.js";
+import { assertPathAllowed, configuredConfigPath, PathNotAllowedError } from "./config.js";
 
 // Limits so a huge input or a hung Vale process can't wedge the server
 const VALE_TIMEOUT_MS = 60_000; // override with the VALE_TIMEOUT_MS env var
@@ -45,12 +45,21 @@ function runVale(
   args: string[],
   options: { cwd?: string; input?: string; timeout?: number; requireStdout?: boolean } = {}
 ): Promise<{ stdout: string; stderr: string }> {
+  // Vale reads VALE_CONFIG_PATH itself, and an empty or wrong value makes it silently report
+  // nothing. So hide it from Vale and pass a set value as --config, which fails loudly.
+  // A per-call --config wins; with neither, Vale does its own .vale.ini search.
+  const { VALE_CONFIG_PATH: _, ...env } = process.env;
+  const configured = configuredConfigPath();
+  if (configured && args[0] !== "--version" && !args.some((a) => a.startsWith("--config="))) {
+    args = [`--config=${configured}`, ...args];
+  }
   return new Promise((resolve, reject) => {
     const child = execFile(
       "vale",
       args,
       {
         cwd: options.cwd,
+        env,
         encoding: "utf-8",
         timeout: options.timeout ?? (Number(process.env.VALE_TIMEOUT_MS) || VALE_TIMEOUT_MS),
         maxBuffer: VALE_MAX_BUFFER,
@@ -135,6 +144,12 @@ export async function syncValeStyles(configPath?: string): Promise<{
         // Config path doesn't exist or isn't readable, use default
         console.error(`Warning: Config path ${configPath} is not accessible`);
       }
+    }
+
+    // runVale adds --config for VALE_CONFIG_PATH; run beside that file so relative Packages resolve
+    const configured = configuredConfigPath();
+    if (args.length === 1 && configured && fsSync.existsSync(configured)) {
+      workingDir = path.dirname(configured);
     }
 
     console.error(`Running: vale ${args.join(" ")}`);
@@ -391,8 +406,8 @@ export async function checkFile(
 
   const args = ["--output=JSON", ...minAlertArgs(options)];
 
-  // Only use --config if explicitly provided (e.g., from VALE_CONFIG_PATH env var)
-  // Otherwise let Vale do its natural upward search from the file's location
+  // Without a per-call config, runVale applies VALE_CONFIG_PATH if set; otherwise Vale searches
+  // upward from the file's location
   if (configPath) {
     args.push(`--config=${configPath}`);
     console.error(`Using explicit config: ${configPath}`);
@@ -493,6 +508,7 @@ export async function checkText(
 /** The parts of `vale ls-config` output used for rule discovery */
 interface ValeLsConfig {
   Paths?: string[];
+  ConfigFiles?: string[];
   GBaseStyles?: string[] | null;
   SBaseStyles?: Record<string, string[]>;
   SChecks?: Record<string, Record<string, boolean>>;
@@ -707,21 +723,12 @@ export async function explainRule(rule: string, configPath?: string): Promise<Ex
  * be read (no config, access denied) is left empty rather than failing status.
  */
 export async function getValeSetup(configPath?: string): Promise<ValeSetupInfo> {
-  const info: ValeSetupInfo = { configPath, packages: [], installedStyles: [] };
-
-  if (configPath) {
-    try {
-      await assertPathAllowed(configPath);
-      const ini = await fs.readFile(configPath, "utf-8");
-      const m = ini.match(/^\s*Packages\s*=\s*(.+)$/m);
-      if (m) info.packages = m[1].split(",").map((p) => p.trim()).filter(Boolean);
-    } catch {
-      // unreadable or outside VALE_ALLOWED_ROOTS: report no packages
-    }
-  }
+  const set = configPath ?? configuredConfigPath();
+  const info: ValeSetupInfo = { configPath: set, configFiles: [], packages: [], installedStyles: [] };
 
   try {
     const config = await loadLsConfig(configPath);
+    info.configFiles = config.ConfigFiles ?? [];
     const found = new Set<string>();
     for (const base of config.Paths ?? []) {
       try {
@@ -735,8 +742,24 @@ export async function getValeSetup(configPath?: string): Promise<ValeSetupInfo> 
       }
     }
     info.installedStyles = [...found].sort();
-  } catch {
-    // no usable config
+  } catch (error) {
+    info.error = error instanceof Error ? error.message : String(error);
   }
+
+  if (!info.configFiles.length && set) info.configFiles = [set];
+  // Vale lists a global config before the project one, so the last is the most specific
+  info.configPath ??= info.configFiles.at(-1);
+
+  const packages = new Set<string>();
+  for (const file of info.configFiles) {
+    try {
+      await assertPathAllowed(file);
+      const m = (await fs.readFile(file, "utf-8")).match(/^\s*Packages\s*=\s*(.+)$/m);
+      for (const p of m?.[1].split(",") ?? []) if (p.trim()) packages.add(p.trim());
+    } catch {
+      // unreadable or outside VALE_ALLOWED_ROOTS: report no packages from it
+    }
+  }
+  info.packages = [...packages];
   return info;
 }

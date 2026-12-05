@@ -189,8 +189,21 @@ test("getValeSetup reports config, packages and installed styles", async () => {
 });
 
 test("getValeSetup does not throw without a config or when access is denied", async () => {
-  const none = await getValeSetup(undefined);
-  assert.deepEqual(none.packages, []);
+  // An empty home and cwd, so a developer's own ~/.vale.ini isn't discovered
+  const { HOME, XDG_CONFIG_HOME } = process.env;
+  const cwd = process.cwd();
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), "vale-mcp-nohome-"));
+  process.chdir(empty);
+  process.env.HOME = process.env.XDG_CONFIG_HOME = empty;
+  try {
+    const none = await getValeSetup(undefined);
+    assert.deepEqual(none.packages, []);
+  } finally {
+    process.chdir(cwd);
+    process.env.HOME = HOME;
+    if (XDG_CONFIG_HOME === undefined) delete process.env.XDG_CONFIG_HOME;
+    else process.env.XDG_CONFIG_HOME = XDG_CONFIG_HOME;
+  }
   process.env.VALE_ALLOWED_ROOTS = os.tmpdir();
   try {
     const denied = await getValeSetup(config);
@@ -280,5 +293,45 @@ test("VALE_ALLOWED_ROOTS allows a folder merely named like '..drafts' but not re
     await assert.rejects(checkFile(path.join(root, "..", "outside.md")), /Access denied/);
   } finally {
     delete process.env.VALE_ALLOWED_ROOTS;
+  }
+});
+
+test("vale_sync runs beside the VALE_CONFIG_PATH file, so relative Packages resolve", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vale-mcp-sync-"));
+  fs.mkdirSync(path.join(dir, "pkg", "Local", "styles", "Local"), { recursive: true });
+  fs.copyFileSync(path.join(fixtures, "styles", "Test", "Foo.yml"), path.join(dir, "pkg", "Local", "styles", "Local", "Foo.yml"));
+  fs.writeFileSync(path.join(dir, ".vale.ini"), "StylesPath = styles\nPackages = pkg/Local\n[*.md]\nBasedOnStyles = Local\n");
+  process.env.VALE_CONFIG_PATH = path.join(dir, ".vale.ini");
+  try {
+    const r = await syncValeStyles();
+    assert.equal(r.success, true, r.error);
+    assert.ok(fs.existsSync(path.join(dir, "styles", "Local", "Foo.yml")));
+  } finally {
+    delete process.env.VALE_CONFIG_PATH;
+  }
+});
+
+test("getValeSetup lists a global config and a project config together", async () => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vale-mcp-global-")));
+  const globals = [path.join(dir, "xdg", "vale"), path.join(dir, "Library", "Application Support", "vale")]; // Linux, macOS
+  for (const [d, name] of [...globals.map((g) => [g, "GlobalPkg"]), [path.join(dir, "proj"), "ProjPkg"]]) {
+    fs.mkdirSync(path.join(d, "styles"), { recursive: true });
+    fs.writeFileSync(path.join(d, ".vale.ini"), `StylesPath = styles\nPackages = ${name}\n[*.md]\nBasedOnStyles =\n`);
+  }
+  const { HOME, XDG_CONFIG_HOME } = process.env;
+  const cwd = process.cwd();
+  process.env.HOME = dir;
+  process.env.XDG_CONFIG_HOME = path.join(dir, "xdg");
+  process.chdir(path.join(dir, "proj"));
+  try {
+    const info = await getValeSetup();
+    assert.equal(info.configFiles.length, 2, info.configFiles.join());
+    assert.equal(info.configPath, path.join(dir, "proj", ".vale.ini"));
+    assert.deepEqual(info.packages, ["GlobalPkg", "ProjPkg"]);
+  } finally {
+    process.chdir(cwd);
+    process.env.HOME = HOME;
+    if (XDG_CONFIG_HOME === undefined) delete process.env.XDG_CONFIG_HOME;
+    else process.env.XDG_CONFIG_HOME = XDG_CONFIG_HOME;
   }
 });

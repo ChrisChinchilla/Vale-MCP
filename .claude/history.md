@@ -11,6 +11,45 @@ Keep entries short — a few lines, not a report.
 
 ---
 
+## 2026-12-05 — Dropped smithery.yaml
+
+It launched `@latest` with `VALE_CONFIG_PATH: ""`, which published 0.3.1 turns
+into "no issues"; reports also say Smithery no longer reads it for local servers.
+
+## 2026-12-05 — Config discovery is Vale's job
+
+Vale reads `VALE_CONFIG_PATH` itself: it overrides file search, and an empty or
+nonexistent value yields `{}` (no issues, no error). The `.mcpb`/Smithery pass
+`""` for a blank setting, so every check came back clean. `runVale` now strips
+the variable and passes a non-empty value as `--config` (E100 if missing).
+Removed the server's own cwd `.vale.ini` lookup; Vale already does it.
+
+## 2026-12-05 — Packaging review fixes
+
+Non-obvious: the release needs a second asset (`SHA256SUMS`) or Gemini CLI
+downloads the lone `.mcpb` and fails to unpack it. Plugins use `mcp.json`, not
+`.mcp.json`, which Claude Code would load as this repo's project config.
+`pack-mcpb.mjs` runs npm via `npm_execpath` (Windows can't execFile `.cmd`).
+`mcp-publisher` and `@anthropic-ai/mcpb` are pinned; bump by hand. Windows CI
+covers packaging only: runner/server tests assume Unix paths and symlinks.
+
+## 2026-12-05 — Multi-client packaging from one source
+
+Added plugins/extensions for Claude Desktop (.mcpb), Claude Code, Cursor,
+Codex, Gemini CLI, MCP Registry, Smithery, Glama. Decision: generate all
+manifests from `packaging/metadata.json` + `package.json` + the built server's
+own `listTools`/`listPrompts` (script spawns it over MCP), so nothing is typed
+twice; `--check` in CI/tests keeps committed output honest. Plugins use
+`vale-mcp@latest`, not a pinned version, because the prerelease skill bumps
+`package.json` on `main` and a pin would ship an rc to plugin users.
+Claude.ai web / ChatGPT skipped: they need remote HTTPS and Vale is a local
+binary (owner chose "local only"). Gotchas: the sandbox could not reach
+modelcontextprotocol.io or cursor.com docs, so the registry `server.json`
+schema date, Cursor/Codex manifest fields, Smithery format and the
+`io.github.ChrisChinchilla` casing are from search snippets, not verified; the
+.mcpb manifest IS verified by `mcpb validate`. Registry/OIDC publish and the
+mcp-publisher download URL are untested until the first real release.
+
 ## 2026-11-19 — Audit cleanup A5/A7/A8
 
 A5: `assertPathAllowed` used `rel.startsWith("..")`, which also matched a

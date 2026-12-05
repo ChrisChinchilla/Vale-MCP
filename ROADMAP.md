@@ -1,5 +1,7 @@
 # Roadmap
 
+**Outstanding release and marketplace tasks are in [MARKETPLACES.md](MARKETPLACES.md).**
+
 Ranked by value for effort. Based on a read of `src/` as of v0.1.0.
 
 ## 1. Security (do first) — done on branch `security/hardening`
@@ -39,8 +41,7 @@ Ranked by value for effort. Based on a read of `src/` as of v0.1.0.
       and tells users to run `vale_sync`. Match Vale's `E100` code only.
 - [x] **Vale version gate.** README says Vale >= 3.0 but nothing checks it;
       warn in `vale_status` if older.
-- [ ] Drop `stripCodeFence` unless Vale really emits fences (looks like a
-      leftover); remove dead `ValeSeverity`/unused exports if confirmed.
+- [x] Drop `stripCodeFence` and dead types (done in A7).
 - [x] Bump `@types/node` (done: 24.19.2, matches engines >=22). Staying on
       TypeScript 5.9 (decision in history.md); `@types/node` 26 not needed.
 - [ ] Re-test `outputSchema` once upstream SDK issues #2084/#2653/#2677 close.
@@ -67,8 +68,8 @@ Ranked by value for effort. Based on a read of `src/` as of v0.1.0.
 - [x] Release process: `.claude/skills/release` (version bump, CHANGELOG,
       release PR, GitHub Release -> publish workflow, verification). The
       publish workflow now fails if the tag doesn't match `package.json`.
-- [ ] Submit to the MCP registry and add `server.json` / `mcpName` once
-      published under the final package name.
+- [x] Add `server.json` / `mcpName` and registry publishing (see MARKETPLACES.md for
+      the first publish).
 - [x] README: fix the `@iflow-mcp/...` install line (third-party mirror).
       (`vale-mcp` bin alias added alongside `vale-cli`.)
 
@@ -94,7 +95,7 @@ Test and CI gaps:
       `vale_sync`'s `config_path`.
 - [x] Timeout kill path tested (`VALE_TIMEOUT_MS=1`) and the maxBuffer
       overflow path tested (1 MB of text producing >10 MB of Vale output).
-- [ ] CI only runs Node 22 and Vale 3.27.0 (pinned URL in `ci.yml`). Add Node
+- [ ] CI only runs Node 22 and Vale 3.29.0 (pinned URL in `ci.yml`). Add Node
       24 and a Vale-version matrix; bump the pin deliberately.
 - [ ] `isStylesDirectoryError` keys on Vale 3.27.0's E201 wording; re-check on
       newer Vale (noted in history).
@@ -177,3 +178,7 @@ Nice to have:
 - [ ] After the stable release following a prerelease, move the `next`
       dist-tag (needs the owner's npm login): `npm dist-tag add vale-mcp@X.Y.Z next`.
 
+
+## 8. Release and marketplace tasks
+
+Tracked in [MARKETPLACES.md](MARKETPLACES.md).

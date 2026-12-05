@@ -14,7 +14,7 @@ This MCP server provides AI assistants with the ability to check files for style
 
 - ✅ File linting: Check any text file for style issues with Vale
 - 🔍 Smart configuration discovery: Automatically finds `.vale.ini` files using Vale's native upward search
-- 🎯 Configuration priority: Supports `VALE_CONFIG_PATH` environment variable for explicit configuration
+- 🎯 No setup needed: your usual `.vale.ini` files are used; `VALE_CONFIG_PATH` optionally picks one instead
 - 📊 Rich formatting: Returns markdown-formatted results with emojis and severity grouping
 - 🛡️ Graceful degradation: Provides helpful installation guidance when Vale isn't installed
 - 🐛 Debug mode: Optional debug logging for troubleshooting
@@ -24,6 +24,19 @@ This MCP server provides AI assistants with the ability to check files for style
 
 - **Node.js:** Version 22 or higher
 - **Vale:** Version 3.0 or higher
+
+## Ways to install
+
+| Client | How | Details |
+| --- | --- | --- |
+| Claude Desktop | `.mcpb` extension, or config file | [Claude Desktop](#claude-desktop) |
+| Claude Code, Claude Cowork | Plugin | [Claude plugin](#claude-plugin) |
+| Gemini CLI | Extension | [Gemini CLI](#gemini-cli) |
+| Cursor | Install badge or config file | [Cursor](#cursor) |
+| VS Code | Install badge or settings | [VS Code](#vs-code-github-copilot) |
+| Codex CLI, Windsurf, Zed | Config file | sections below |
+
+Every option runs the server on your computer, so Vale must be installed there.
 
 ## Installation
 
@@ -127,6 +140,76 @@ For debug mode:
 ```
 
 Restart Claude Desktop after updating the configuration.
+
+### Claude Desktop one-click bundle
+
+From the first release after 0.3.1, each [GitHub release](https://github.com/ChrisChinchilla/Vale-MCP/releases) attaches a `vale-mcp-<version>.mcpb` file. Open it with Claude Desktop (or drag it into Settings, Extensions) to install without editing any JSON. You still need [Vale](https://vale.sh/) installed.
+
+Both settings are optional:
+
+- **Vale config file:** leave empty and Vale finds your `.vale.ini` files as usual, including one in your home directory. If set, that file is used instead.
+- **Allowed folders:** limits which folders can be linted (see [Restricting file access](#restricting-file-access)).
+
+To build the bundle yourself (macOS, Linux or Windows), run `npm ci` and `npm run package:mcpb`. The file appears in `dist/`.
+
+### Claude plugin
+
+In Claude Code:
+
+```bash
+/plugin marketplace add ChrisChinchilla/Vale-MCP
+/plugin install vale-mcp@vale-mcp
+```
+
+This adds the MCP server plus the `/vale-mcp:fix-style-issues`, `/vale-mcp:review-text` and `/vale-mcp:explain-style-rule` commands. The plugin runs the latest server published to npm.
+
+Plugins with a local server also load in Claude Cowork sessions that run on your computer. They don't run in claude.ai chat.
+
+### Gemini CLI
+
+Works from the first release after 0.3.1.
+
+```bash
+gemini extensions install https://github.com/ChrisChinchilla/Vale-MCP
+```
+
+### Codex CLI
+
+Add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.vale]
+command = "npx"
+args = ["-y", "vale-mcp@latest"]
+```
+
+### Windsurf
+
+Add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{ "mcpServers": { "vale": { "command": "npx", "args": ["-y", "vale-mcp@latest"] } } }
+```
+
+### Zed
+
+Add to your Zed `settings.json`:
+
+```json
+{ "context_servers": { "vale": { "source": "custom", "command": "npx", "args": ["-y", "vale-mcp@latest"] } } }
+```
+
+### Cursor plugin
+
+This repository also contains a Cursor plugin (`.cursor-plugin/`). It isn't in the Cursor marketplace yet; use the [install badge or manual setup](#cursor).
+
+### Registries
+
+Stable releases after 0.3.1 are published to the official [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.ChrisChinchilla/vale-mcp`.
+
+### Claude.ai chat and ChatGPT
+
+These need a remote (HTTPS) MCP server. Vale MCP runs locally next to your Vale install, so they aren't supported.
 
 ### VS Code (GitHub Copilot)
 
@@ -256,7 +339,7 @@ You can also add the Vale MCP server manually (follow [Cursor's MCP documentatio
 
 ### Using a specific Vale configuration
 
-You can specify a Vale configuration file using the `VALE_CONFIG_PATH` environment variable:
+This is optional. Without it, Vale finds your `.vale.ini` files as usual. To use one particular file instead, set the `VALE_CONFIG_PATH` environment variable:
 
 ```json
 {
@@ -301,7 +384,7 @@ Once configured, you can ask your AI assistant to:
 
 ## Available tools
 
-The server provides four MCP tools:
+The server provides these MCP tools:
 
 ### `vale_status`
 
@@ -327,7 +410,7 @@ Download Vale styles and packages by running `vale sync`. Use this when you enco
 
 **Parameters:**
 
-- `config_path` (optional): Path to `.vale.ini` file. If not provided, uses the server's configured path or searches in the current directory.
+- `config_path` (optional): Path to `.vale.ini` file. If not provided, uses `VALE_CONFIG_PATH` if set, otherwise Vale's own `.vale.ini` search.
 
 **Returns:**
 
@@ -436,7 +519,7 @@ Lint AI-generated text against Vale style rules before it's written to a file or
     The format for this value is an optional leading dot followed by letters and digits,
     such as: "md", ".md", "txt", ".txt", "rst", "adoc", "tex", "typ", or "docx"
 - `config_path` (optional): The path to the config file to use.
-    If not specified, the server's configured path is used.
+    If not specified, `VALE_CONFIG_PATH` is used if set, otherwise Vale's own search.
 - `min_severity`, `max_issues` (optional): as for `check_file`
 
 **Returns:**
@@ -451,7 +534,7 @@ Lint AI-generated text against Vale style rules before it's written to a file or
 
 | URI | Description |
 | --- | --- |
-| `vale://config` | The `.vale.ini` the server is using (from `VALE_CONFIG_PATH` or the working directory). Subject to `VALE_ALLOWED_ROOTS`. |
+| `vale://config` | The `.vale.ini` the server is using (`VALE_CONFIG_PATH` if set, otherwise found by Vale from the server's directory). Subject to `VALE_ALLOWED_ROOTS`. |
 
 ## Prompts
 
@@ -476,12 +559,11 @@ Options:
 
 ## Configuration
 
-The server searches for Vale configuration in the following order:
+You don't need to configure anything. The server uses, in order:
 
-1. **Per-file:** Configuration discovered from file's directory (for `check_file` tool)
-2. **Server-wide:** `VALE_CONFIG_PATH` environment variable
-3. **Working directory:** `.vale.ini` in `process.cwd()`
-4. **Vale defaults:** Global configuration or built-in rules
+1. The `config_path` passed to a tool
+2. `VALE_CONFIG_PATH`, only if you set it (it replaces Vale's search)
+3. Vale's own search: upward from the checked file or folder, then the `.vale.ini` in your home directory or Vale's global config
 
 ### Example .vale.ini
 
@@ -511,6 +593,12 @@ Vale-MCP/
 ├── tsconfig.json        # TypeScript compiler configuration
 └── readme.md           # This file
 ```
+
+Plugin, extension and registry files are generated from `packaging/metadata.json`,
+`package.json` and the built server. Don't edit them by hand: run
+`npm run package` (`npm run package:check` fails if they're out of date).
+Outstanding work is tracked in [ROADMAP.md](ROADMAP.md) and
+[MARKETPLACES.md](MARKETPLACES.md).
 
 ### Building for development
 

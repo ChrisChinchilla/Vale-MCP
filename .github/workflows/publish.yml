@@ -41,3 +41,57 @@ jobs:
                   else
                       npm publish --access public
                   fi
+
+    # Extra distribution targets run after npm so a failure here never blocks the npm release,
+    # and each job can be re-run on its own from the Actions tab.
+    mcpb:
+        name: "Attach Claude Desktop bundle (.mcpb)"
+        needs: publish
+        runs-on: "ubuntu-latest"
+        permissions:
+            contents: write # upload release assets
+        steps:
+            - uses: "actions/checkout@v7"
+              with:
+                  persist-credentials: false # don't leave the write token on disk for build tools
+            - uses: "actions/setup-node@v7"
+              with:
+                  node-version: 22
+            - run: npm ci
+            - run: npm run build
+            # Fails if the release PR forgot to run `npm run package`
+            - run: npm run package:check
+            - run: npm run package:mcpb
+            - name: "Upload to the release"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.event.release.tag_name }}
+              # The second asset matters: with a single asset, `gemini extensions install` downloads it
+              # and fails on .mcpb; with two generic ones it falls back to the source archive.
+              run: |
+                  (cd dist && sha256sum *.mcpb > SHA256SUMS)
+                  gh release upload "$TAG" dist/*.mcpb dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+
+    registry:
+        name: "Publish to the MCP Registry"
+        needs: [publish, mcpb] # mcpb runs package:check, so a stale server.json never gets published
+        # Stable releases only: the registry has no "next" channel
+        if: ${{ !github.event.release.prerelease }}
+        runs-on: "ubuntu-latest"
+        permissions:
+            contents: read
+            id-token: write # GitHub OIDC login to the registry, no secret
+        steps:
+            - uses: "actions/checkout@v7"
+            # Pinned and checksummed: this binary runs with our OIDC identity. Bump both together.
+            - name: "Install mcp-publisher"
+              env:
+                  VERSION: "1.8.21"
+                  SHA256: "ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59"
+              run: |
+                  curl -fsSLo mcp-publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/v$VERSION/mcp-publisher_linux_amd64.tar.gz"
+                  echo "$SHA256  mcp-publisher.tar.gz" | sha256sum -c
+                  tar xzf mcp-publisher.tar.gz mcp-publisher
+            - run: ./mcp-publisher validate
+            - run: ./mcp-publisher login github-oidc
+            - run: ./mcp-publisher publish

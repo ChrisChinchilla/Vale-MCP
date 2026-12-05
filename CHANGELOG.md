@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Fixed
+
+- No `.vale.ini` setting is needed: unless you set one, Vale finds your config
+  files itself (including one only in your home directory). An empty
+  `VALE_CONFIG_PATH` no longer makes every check report no issues, and a path
+  that doesn't exist is now an error instead of an empty result.
+- `vale_status` and `vale://config` show why a config can't be loaded, and list
+  every config Vale combines. `vale_sync` resolves relative packages beside the
+  `VALE_CONFIG_PATH` file.
+
+### Added
+
+- Install packages for more clients, all generated from one source
+  (`packaging/metadata.json`, `package.json` and the server itself):
+  a Claude Desktop `.mcpb` bundle (attached to each GitHub release), a Claude
+  Code plugin and marketplace, a Cursor plugin, a Codex plugin, a Gemini CLI
+  extension, MCP Registry (`server.json`) and Glama listings. The
+  server's prompts also become slash commands.
+- `npm run package` regenerates the manifests, `npm run package:check` fails if
+  they are stale (CI runs it), `npm run package:mcpb` builds the bundle.
+- The publish workflow now also uploads the `.mcpb` and publishes stable
+  releases to the MCP Registry, in separate jobs after npm.
+- `npm run build` and `npm run package:mcpb` work on Windows as well as
+  macOS and Linux; CI checks packaging on Windows.
+
 ## Version 0.3.1 - Vale upstream move and TypeScript 7 build fix (2026-12-01)
 
 ### Changed
