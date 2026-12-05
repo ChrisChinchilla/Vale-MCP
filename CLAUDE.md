@@ -21,6 +21,23 @@ linting to AI coding assistants (Claude Desktop, Cursor, etc.) over stdio.
 - Build output goes to `build/` (compiled JS is committed — the `bin` entry
   point `vale-cli` points at `build/index.js`).
 
+### Packaging and distribution
+
+- `packaging/metadata.json` is the only hand-edited source for manifests;
+  `scripts/build-packages.mjs` spawns the **built** server, reads its tools and
+  prompts over MCP, and writes the committed manifests (`.claude-plugin/`,
+  `.cursor-plugin/`, `.codex-plugin/`, `.mcp.json`, `mcp.json`, `commands/`,
+  `gemini-extension.json`, `GEMINI.md`, `server.json`, `smithery.yaml`,
+  `glama.json`). Never edit those by hand; run `npm run package`.
+  `npm version` runs it automatically (`version` script). CI and
+  `test/packaging.test.mjs` fail if they are stale.
+- Plugins launch `npx -y vale-mcp@latest` (not a pinned version, so a
+  prerelease bump on `main` doesn't push an rc to plugin users). Only
+  `server.json` pins the version, as the registry requires.
+- The `.mcpb` is built in `dist/` (gitignored) by `npm run package:mcpb` and
+  uploaded by the `mcpb` job in `publish.yml`; the `registry` job publishes
+  `server.json` for stable releases only.
+
 ### Resources and prompts
 
 - Resource `vale://config` — the active `.vale.ini` (uses `valeConfigPath`,

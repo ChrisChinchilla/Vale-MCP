@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.ChrisChinchilla/vale-mcp",
+  "description": "Lint prose with Vale (vale.sh) from AI assistants: check files, text and folders.",
+  "repository": {
+    "url": "https://github.com/ChrisChinchilla/Vale-MCP",
+    "source": "github"
+  },
+  "version": "0.3.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "vale-mcp",
+      "version": "0.3.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VALE_CONFIG_PATH",
+          "description": "Path to a .vale.ini to use when none is found next to the file being checked.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "VALE_ALLOWED_ROOTS",
+          "description": "Only allow linting inside these folders (separate several with ':' on macOS/Linux or ';' on Windows). Leave empty for no restriction.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

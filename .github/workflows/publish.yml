@@ -41,3 +41,45 @@ jobs:
                   else
                       npm publish --access public
                   fi
+
+    # Extra distribution targets run after npm so a failure here never blocks the npm release,
+    # and each job can be re-run on its own from the Actions tab.
+    mcpb:
+        name: "Attach Claude Desktop bundle (.mcpb)"
+        needs: publish
+        runs-on: "ubuntu-latest"
+        permissions:
+            contents: write # upload release assets
+        steps:
+            - uses: "actions/checkout@v7"
+            - uses: "actions/setup-node@v7"
+              with:
+                  node-version: 22
+            - run: npm ci
+            - run: npm run build
+            # Fails if the release PR forgot to run `npm run package`
+            - run: npm run package:check
+            - run: npm run package:mcpb
+            - name: "Upload to the release"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.event.release.tag_name }}
+              run: gh release upload "$TAG" dist/*.mcpb --clobber
+
+    registry:
+        name: "Publish to the MCP Registry"
+        needs: publish
+        # Stable releases only: the registry has no "next" channel
+        if: ${{ !github.event.release.prerelease }}
+        runs-on: "ubuntu-latest"
+        permissions:
+            contents: read
+            id-token: write # GitHub OIDC login to the registry, no secret
+        steps:
+            - uses: "actions/checkout@v7"
+            - name: "Install mcp-publisher"
+              run: |
+                  curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+            - run: ./mcp-publisher validate
+            - run: ./mcp-publisher login github-oidc
+            - run: ./mcp-publisher publish

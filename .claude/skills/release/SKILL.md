@@ -37,6 +37,10 @@ If unsure, ask the user. State the chosen version and why.
 1. `git checkout -b release/X.Y.Z`
 2. `npm version X.Y.Z --no-git-tag-version` (edits `package.json` and the lockfile;
    this also works when the current version is an rc of X.Y.Z).
+   The `version` script also rebuilds and regenerates every plugin/registry
+   manifest (`npm run package`); commit those changes in the same PR. CI fails
+   (`npm run package:check`) and the publish workflow's `.mcpb`/registry jobs
+   refuse if they are stale.
 3. `CHANGELOG.md`: rename `## Unreleased` to `## Version X.Y.Z - <short title> (YYYY-MM-DD)`,
    and put a fresh empty `## Unreleased` above it if there's unreleased work to come.
 4. `npm test` (it rebuilds `build/`; `build/` is committed and CI fails if it

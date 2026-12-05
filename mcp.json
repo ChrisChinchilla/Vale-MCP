@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "vale": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "vale-mcp@latest"
+      ]
+    }
+  }
+}
