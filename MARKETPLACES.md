@@ -7,8 +7,8 @@ Tick boxes as you go and add notes under any item.
 
 | Where | How it gets listed | Can start | Status |
 | --- | --- | --- | --- |
-| GitHub release (`.mcpb`) | Release workflow | After step 1 | Not started |
-| MCP Registry | Release workflow | After step 1 | Not started |
+| GitHub release (`.mcpb`) | Release workflow | After step 1 | Done (0.4.0) |
+| MCP Registry | Release workflow | After step 1 | Listed (0.4.0) |
 | Claude Code (own marketplace) | Already in the repo | After step 1 | Not tested |
 | Claude plugin directory | Submit in portal | After steps 1 and 3 | Blocked |
 | Gemini CLI gallery | GitHub topic | After step 2 | Not started |
@@ -33,8 +33,8 @@ Done: the fixes are on `main` with both CI jobs green.
 - [x] Prerelease `0.4.0-rc.1` (published 2026-12-05).
 - [x] Check the GitHub release has the `.mcpb` and `SHA256SUMS`.
 - [x] Download that `.mcpb` and install it.
-- [ ] Stable release (`release` skill).
-- [ ] Check the `registry` job passed (first real run) and the listing appears:
+- [x] Stable release `0.4.0` (2026-12-07).
+- [x] Check the `registry` job passed (first real run) and the listing appears:
       `curl "https://registry.modelcontextprotocol.io/v0/servers?search=vale-mcp"`
 - [ ] Check `gemini extensions install https://github.com/ChrisChinchilla/Vale-MCP`.
 - [ ] Move the npm `next` tag: `npm dist-tag add vale-mcp@X.Y.Z next`.

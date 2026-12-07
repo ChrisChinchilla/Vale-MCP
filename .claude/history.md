@@ -11,6 +11,14 @@ Keep entries short — a few lines, not a report.
 
 ---
 
+## 2026-12-07 — 0.4.0 released; registry job races npm
+
+First real `registry` run failed: the MCP Registry checks npm for the version,
+and npm took ~75 s to serve 0.4.0 after `publish` went green. Re-running the
+failed job fixed it. Consider a wait/retry before `mcp-publisher publish`.
+This Mac had TypeScript 5.9 in `node_modules` (package wants ^7), which
+changed the committed source maps; `npm ci` after switching machines.
+
 ## 2026-12-05 — Dropped smithery.yaml
 
 It launched `@latest` with `VALE_CONFIG_PATH: ""`, which published 0.3.1 turns
