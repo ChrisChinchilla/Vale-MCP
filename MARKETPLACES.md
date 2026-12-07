@@ -32,7 +32,7 @@ Done: the fixes are on `main` with both CI jobs green.
 
 - [x] Prerelease `0.4.0-rc.1` (published 2026-12-05).
 - [x] Check the GitHub release has the `.mcpb` and `SHA256SUMS`.
-- [ ] Download that `.mcpb` and install it.
+- [x] Download that `.mcpb` and install it.
 - [ ] Stable release (`release` skill).
 - [ ] Check the `registry` job passed (first real run) and the listing appears:
       `curl "https://registry.modelcontextprotocol.io/v0/servers?search=vale-mcp"`
