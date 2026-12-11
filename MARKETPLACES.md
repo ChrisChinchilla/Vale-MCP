@@ -11,7 +11,7 @@ Tick boxes as you go and add notes under any item.
 | MCP Registry | Release workflow | After step 1 | Listed (0.4.0) |
 | Claude Code (own marketplace) | Already in the repo | After step 1 | Not tested |
 | Claude plugin directory | Submit in portal | After steps 1 and 3 | Blocked |
-| Gemini CLI gallery | GitHub topic | After step 2 | Not started |
+| Gemini CLI / Antigravity | To be confirmed | Later | Postponed |
 | Cursor marketplace | Submit form | After step 2 | Not started |
 | Glama | Claim listing | Now | Not started |
 | Smithery | Publish bundle | After step 2 | Rules unconfirmed |
@@ -36,24 +36,21 @@ Done: the fixes are on `main` with both CI jobs green.
 - [x] Stable release `0.4.0` (2026-12-07).
 - [x] Check the `registry` job passed (first real run) and the listing appears:
       `curl "https://registry.modelcontextprotocol.io/v0/servers?search=vale-mcp"`
-- [ ] Check `gemini extensions install https://github.com/ChrisChinchilla/Vale-MCP`.
-- [ ] Move the npm `next` tag: `npm dist-tag add vale-mcp@X.Y.Z next`.
+- [x] Move the npm `next` tag: `npm dist-tag add vale-mcp@X.Y.Z next`.
 
 ## 3. Prepare the Claude plugin
 
-- [ ] Add an icon: square PNG, 512-2048 px, under 2 MB, at
-      `.claude-plugin/icon.png`. It may only be picked up on first submission.
-- [ ] Pin the server version. The directory blocks `vale-mcp@latest`.
-      Suggested: move the plugin to a `plugin/` folder and pin the latest stable
-      version in the generator. This changes the "plugins use latest" decision
-      in `.claude/history.md`. A pinned `npx` is still held for a reviewer.
-- [ ] Give the plugin folder a README (40+ words) and a license.
-- [ ] In that README, describe everything the plugin runs, sends or fetches
-      (the `npx` download, `vale sync` downloads).
-- [ ] Update the marketplace `source` and the readme to match the new folder.
-- [ ] `claude plugin validate ./plugin --strict` passes. (At the repo root it
-      fails because of `CLAUDE.md`.)
-- [ ] Install it in Claude Code and try the three commands. Try Cowork too.
+- [x] Add an icon: square PNG, 512-2048 px, under 2 MB, at
+      `plugin/.claude-plugin/icon.png` (padded to 1024x1024). It may only be
+      picked up on first submission.
+- [x] Move the plugin to `plugin/` and pin the latest stable version.
+      A pinned `npx` is still held for a reviewer.
+- [x] README and licence in `plugin/`, describing what it runs, sends and fetches.
+- [x] Update the marketplace `source` and the readme.
+- [x] `claude plugin validate ./plugin --strict` passes (2026-12-11).
+- [x] Install from a local marketplace: 3 commands and the server are listed.
+- [ ] Try the three commands in Claude Code and Cowork.
+- [ ] Merge, then make a new stable release: the `v0.4.0` tag has no `plugin/`.
 
 ## 4. Submit
 
@@ -73,14 +70,18 @@ Needs a paid Claude plan. `.mcpb` files are no longer accepted here.
 - [ ] Fill in listing details, data handling and compliance (contact email).
 - [ ] Submit and wait for review.
 
-### Gemini CLI gallery
+### Gemini CLI / Antigravity (postponed 2026-12-11)
 
-[Guide](https://geminicli.com/docs/extensions/releasing/). No form.
+Gemini has split into several products, including Gemini CLI and Antigravity.
+The readme says "coming soon" until this is understood.
 
+- [ ] Work out which products to support and whether Antigravity needs its own
+      packaging.
+- [ ] Check `gemini extensions install https://github.com/ChrisChinchilla/Vale-MCP`.
 - [ ] Add the topic: `gh repo edit --add-topic gemini-cli-extension`
+      ([guide](https://geminicli.com/docs/extensions/releasing/), no form).
 - [ ] After a few days, check <https://geminicli.com/extensions/>.
-- [ ] The docs say Antigravity CLI replaced Gemini CLI for some users. Check
-      whether it needs its own packaging.
+- [ ] Restore the install steps in `readme.md`.
 
 ### Cursor marketplace
 

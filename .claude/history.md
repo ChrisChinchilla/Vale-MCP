@@ -11,6 +11,19 @@ Keep entries short — a few lines, not a report.
 
 ---
 
+## 2026-12-11 — Claude plugin moved to plugin/ and pinned
+
+Replaces "plugins use latest" (2026-12-05) for Claude only: the directory blocks
+`@latest`. The generator keeps the old pin on a prerelease. Cursor and Codex
+still use the root `mcp.json` and `commands/`. Known window: after a release PR
+merges, `main` pins a version npm doesn't have until the GitHub release is made.
+
+## 2026-12-11 — Gemini / Antigravity postponed
+
+The owner wants to understand the Gemini product split first. The readme says
+"coming soon"; steps are parked in `MARKETPLACES.md`. `gemini-extension.json`
+and `GEMINI.md` are still generated and left in place, untested.
+
 ## 2026-12-07 — 0.4.0 released; registry job races npm
 
 First real `registry` run failed: the MCP Registry checks npm for the version,

@@ -31,9 +31,10 @@ linting to AI coding assistants (Claude Desktop, Cursor, etc.) over stdio.
   `glama.json`). Never edit those by hand; run `npm run package`.
   `npm version` runs it automatically (`version` script). CI and
   `test/packaging.test.mjs` fail if they are stale.
-- Plugins launch `npx -y vale-mcp@latest` (not a pinned version, so a
-  prerelease bump on `main` doesn't push an rc to plugin users). Only
-  `server.json` pins the version, as the registry requires.
+- The Claude plugin lives in `plugin/` (only its `README.md` and icon are
+  hand-written) and pins the last stable version, as the Claude directory
+  requires; a prerelease bump leaves the pin alone. Cursor, Codex and Gemini
+  launch `vale-mcp@latest`. `server.json` pins the version for the registry.
 - The `.mcpb` is built in `dist/` (gitignored) by `npm run package:mcpb` and
   uploaded by the `mcpb` job in `publish.yml`; the `registry` job publishes
   `server.json` for stable releases only.

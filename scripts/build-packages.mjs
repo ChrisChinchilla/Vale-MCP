@@ -21,6 +21,10 @@ const pkg = read("package.json");
 const meta = read("packaging/metadata.json");
 const version = pkg.version;
 const isPrerelease = version.includes("-");
+// The Claude plugin directory rejects "@latest", so plugin/ pins the last stable
+// release: a prerelease keeps whatever is already pinned.
+const claudeManifest = "plugin/.claude-plugin/plugin.json";
+const claudeVersion = isPrerelease && fs.existsSync(path.join(root, claudeManifest)) ? read(claudeManifest).version : version;
 
 /** Ask the built server what it exposes, so manifests can never drift from the code. */
 async function introspect() {
@@ -51,6 +55,7 @@ async function introspect() {
   }
 }
 
+const commandDirs = ["commands", "plugin/commands"];
 const json = (o) => JSON.stringify(o, null, 2) + "\n";
 const kebab = (s) => s.replaceAll("_", "-");
 const author = meta.author;
@@ -59,10 +64,10 @@ function build({ tools, prompts }) {
   const files = new Map();
   const mcpServers = { [meta.serverKey]: { command: meta.command, args: meta.args } };
 
-  // Claude Code plugin + marketplace (marketplace points at this repo root)
-  files.set(".claude-plugin/plugin.json", json({
+  // Claude Code plugin (self-contained in plugin/) + marketplace
+  files.set(claudeManifest, json({
     name: meta.id,
-    version,
+    version: claudeVersion,
     description: meta.shortDescription,
     author: { name: author.name, url: author.url },
     homepage: meta.homepage,
@@ -77,16 +82,21 @@ function build({ tools, prompts }) {
     owner: { name: author.name, url: author.url },
     plugins: [{
       name: meta.id,
-      source: "./",
+      source: "./plugin",
       description: meta.shortDescription,
-      version,
+      version: claudeVersion,
       category: meta.claudeCategory,
       keywords: meta.keywords,
       homepage: meta.homepage,
     }],
   }));
 
-  // MCP server definition shared by the Claude Code, Codex and Cursor plugins. Deliberately not
+  files.set("plugin/mcp.json", json({
+    mcpServers: { [meta.serverKey]: { command: meta.command, args: ["-y", `${meta.npmPackage}@${claudeVersion}`] } },
+  }));
+  files.set("plugin/LICENSE", fs.readFileSync(path.join(root, "LICENSE"), "utf8"));
+
+  // MCP server definition shared by the Codex and Cursor plugins. Deliberately not
   // ".mcp.json": Claude Code would also load that as this repo's own project config.
   files.set("mcp.json", json({ mcpServers }));
 
@@ -118,8 +128,8 @@ function build({ tools, prompts }) {
 
   // Slash commands from the server's own prompts (Claude Code / Cursor)
   for (const p of prompts) {
-    files.set(`commands/${kebab(p.name)}.md`,
-      `---\ndescription: ${p.description ?? p.title}\nargument-hint: ${p.placeholders.map((n) => `<${n}>`).join(" ")}\n---\n\n${p.text}\n`);
+    const command = `---\ndescription: ${p.description ?? p.title}\nargument-hint: ${p.placeholders.map((n) => `<${n}>`).join(" ")}\n---\n\n${p.text}\n`;
+    for (const dir of commandDirs) files.set(`${dir}/${kebab(p.name)}.md`, command);
   }
 
   // Gemini CLI extension
@@ -208,10 +218,9 @@ function mcpbManifest({ tools, prompts }) {
 
 const surface = await introspect();
 const files = build(surface);
-// commands/ is wholly generated, so anything else in it belongs to a removed or renamed prompt
-const commandsDir = path.join(root, "commands");
-const orphans = (fs.existsSync(commandsDir) ? fs.readdirSync(commandsDir) : [])
-  .map((f) => `commands/${f}`)
+// commands/ dirs are wholly generated, so anything else in them belongs to a removed or renamed prompt
+const orphans = commandDirs
+  .flatMap((dir) => (fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir)) : []).map((f) => `${dir}/${f}`))
   .filter((rel) => rel.endsWith(".md") && !files.has(rel));
 
 if (flags.has("--check")) {

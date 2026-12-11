@@ -26,3 +26,10 @@ test("plugins launch the published npm package", () => {
   assert.ok(s.args.includes(`${pkg.name}@latest`));
   assert.deepEqual(read("gemini-extension.json").mcpServers, read("mcp.json").mcpServers);
 });
+
+test("Claude plugin pins a stable server version", () => {
+  const pinned = read("plugin/.claude-plugin/plugin.json").version;
+  assert.ok(!pinned.includes("-"), "must not pin a prerelease");
+  assert.deepEqual(read("plugin/mcp.json").mcpServers.vale.args, ["-y", `${pkg.name}@${pinned}`]);
+  assert.equal(read(".claude-plugin/marketplace.json").plugins[0].source, "./plugin");
+});

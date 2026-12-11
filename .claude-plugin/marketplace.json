@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "vale-mcp",
-      "source": "./",
+      "source": "./plugin",
       "description": "Prose linting with Vale for AI assistants",
       "version": "0.4.0",
       "category": "development",

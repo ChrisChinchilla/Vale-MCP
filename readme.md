@@ -31,7 +31,7 @@ This MCP server provides AI assistants with the ability to check files for style
 | --- | --- | --- |
 | Claude Desktop | `.mcpb` extension, or config file | [Claude Desktop](#claude-desktop) |
 | Claude Code, Claude Cowork | Plugin | [Claude plugin](#claude-plugin) |
-| Gemini CLI | Extension | [Gemini CLI](#gemini-cli) |
+| Gemini CLI / Antigravity | Coming soon | [Gemini CLI and Antigravity](#gemini-cli-and-antigravity) |
 | Cursor | Install badge or config file | [Cursor](#cursor) |
 | VS Code | Install badge or settings | [VS Code](#vs-code-github-copilot) |
 | Codex CLI, Windsurf, Zed | Config file | sections below |
@@ -161,17 +161,13 @@ In Claude Code:
 /plugin install vale-mcp@vale-mcp
 ```
 
-This adds the MCP server plus the `/vale-mcp:fix-style-issues`, `/vale-mcp:review-text` and `/vale-mcp:explain-style-rule` commands. The plugin runs the latest server published to npm.
+This adds the MCP server plus the `/vale-mcp:fix-style-issues`, `/vale-mcp:review-text` and `/vale-mcp:explain-style-rule` commands. The plugin runs the server version it was released with ([details](plugin/README.md)).
 
 Plugins with a local server also load in Claude Cowork sessions that run on your computer. They don't run in claude.ai chat.
 
-### Gemini CLI
+### Gemini CLI and Antigravity
 
-Works from the first release after 0.3.1.
-
-```bash
-gemini extensions install https://github.com/ChrisChinchilla/Vale-MCP
-```
+Coming soon.
 
 ### Codex CLI
 

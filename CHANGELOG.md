@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The Claude plugin moved to `plugin/` and runs the server version it was
+  released with instead of `@latest`.
+
 ## Version 0.4.0 - Packages for more clients and config discovery fixes (2026-12-07)
 
 ### Fixed
