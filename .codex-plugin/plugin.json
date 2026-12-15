@@ -1,7 +1,7 @@
 {
   "name": "vale-mcp",
-  "version": "0.4.0",
-  "description": "Prose linting with Vale for AI assistants",
+  "version": "0.4.1",
+  "description": "Deprecated: Vale now has a built-in MCP server (`vale mcp`)",
   "author": {
     "name": "Chris Chinchilla",
     "url": "https://github.com/ChrisChinchilla"

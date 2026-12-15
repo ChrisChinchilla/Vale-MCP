@@ -1,5 +1,7 @@
 # Roadmap
 
+**Deprecated 2026-12-15:** no further work planned; Vale has a built-in MCP server (`vale mcp`).
+
 **Outstanding release and marketplace tasks are in [MARKETPLACES.md](MARKETPLACES.md).**
 
 Ranked by value for effort. Based on a read of `src/` as of v0.1.0.

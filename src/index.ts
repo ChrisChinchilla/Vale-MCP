@@ -272,10 +272,13 @@ function toToolResult(result: CheckFileResult): CallToolResult {
 }
 
 // Initialize the MCP server
-const server = new McpServer({
-  name: "vale-mcp",
-  version: VERSION,
-});
+const DEPRECATION_NOTICE =
+  "Vale MCP is deprecated and no longer maintained: Vale 3.31+ has a built-in MCP server. Run `vale mcp` instead (see https://vale.sh).";
+
+const server = new McpServer(
+  { name: "vale-mcp", version: VERSION },
+  { instructions: DEPRECATION_NOTICE }
+);
 
 server.registerTool(
   "vale_status",
@@ -725,6 +728,8 @@ server.registerPrompt(
  * Initialize Vale configuration
  */
 async function initializeValeConfig(): Promise<void> {
+  console.error(`DEPRECATED: ${DEPRECATION_NOTICE}`);
+
   // Check if Vale is installed
   const valeCheck = await checkValeInstalled();
   if (!valeCheck.installed) {

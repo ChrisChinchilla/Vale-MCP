@@ -11,6 +11,19 @@ Keep entries short — a few lines, not a report.
 
 ---
 
+## 2026-12-15 — Deprecated in favour of `vale mcp`
+
+Vale 3.31 ships a built-in MCP server (`vale mcp`: `lint_text`, `list_rules`,
+`explain_rule` and rule-writing tools; experimental). Vale MCP is deprecated;
+some of its work may be reused elsewhere. The server now prints a stderr notice
+and sets MCP `instructions`; manifests carry "Deprecated" descriptions.
+Outward steps (npm deprecate, registry status, release notes, repo archive) are
+listed at the end of `MARKETPLACES.md`. Don't submit to any marketplace.
+The never-released Claude plugin (`plugin/`, `.claude-plugin/`) was deleted
+instead of committed, so nobody can newly install it. `vale mcp` reads
+`VALE_CONFIG_PATH` (checked from an empty cwd); the readme migration note
+relies on that.
+
 ## 2026-12-11 — Claude plugin moved to plugin/ and pinned
 
 Replaces "plugins use latest" (2026-12-05) for Claude only: the directory blocks

@@ -1,5 +1,8 @@
 # Release and marketplace checklist
 
+**Deprecated 2026-12-15:** Vale has a built-in MCP server (`vale mcp`). Stop
+all submissions below; the deprecation steps are the last section.
+
 Marketplace rules checked 2026-12-05. Re-check before submitting.
 Tick boxes as you go and add notes under any item.
 
@@ -9,13 +12,12 @@ Tick boxes as you go and add notes under any item.
 | --- | --- | --- | --- |
 | GitHub release (`.mcpb`) | Release workflow | After step 1 | Done (0.4.0) |
 | MCP Registry | Release workflow | After step 1 | Listed (0.4.0) |
-| Claude Code (own marketplace) | Already in the repo | After step 1 | Not tested |
-| Claude plugin directory | Submit in portal | After steps 1 and 3 | Blocked |
-| Gemini CLI / Antigravity | To be confirmed | Later | Postponed |
-| Cursor marketplace | Submit form | After step 2 | Not started |
-| Glama | Claim listing | Now | Not started |
-| Smithery | Publish bundle | After step 2 | Rules unconfirmed |
-| PulseMCP | Submissions paused | - | Waiting |
+| Claude Code marketplace, Claude plugin directory | - | - | Removed, never released |
+| Gemini CLI / Antigravity | To be confirmed | Later | Cancelled |
+| Cursor marketplace | Submit form | After step 2 | Cancelled |
+| Glama | Claim listing | Now | Check listing (see below) |
+| Smithery | Publish bundle | After step 2 | Cancelled |
+| PulseMCP | Submissions paused | - | Cancelled |
 | Codex / ChatGPT directory | Approved partners only | - | Not open |
 
 ## 1. Merge the fixes
@@ -38,37 +40,7 @@ Done: the fixes are on `main` with both CI jobs green.
       `curl "https://registry.modelcontextprotocol.io/v0/servers?search=vale-mcp"`
 - [x] Move the npm `next` tag: `npm dist-tag add vale-mcp@X.Y.Z next`.
 
-## 3. Prepare the Claude plugin
-
-- [x] Add an icon: square PNG, 512-2048 px, under 2 MB, at
-      `plugin/.claude-plugin/icon.png` (padded to 1024x1024). It may only be
-      picked up on first submission.
-- [x] Move the plugin to `plugin/` and pin the latest stable version.
-      A pinned `npx` is still held for a reviewer.
-- [x] README and licence in `plugin/`, describing what it runs, sends and fetches.
-- [x] Update the marketplace `source` and the readme.
-- [x] `claude plugin validate ./plugin --strict` passes (2026-12-11).
-- [x] Install from a local marketplace: 3 commands and the server are listed.
-- [ ] Try the three commands in Claude Code and Cowork.
-- [ ] Merge, then make a new stable release: the `v0.4.0` tag has no `plugin/`.
-
 ## 4. Submit
-
-### Claude Code (own marketplace, no review)
-
-- [ ] `/plugin marketplace add ChrisChinchilla/Vale-MCP`, then
-      `/plugin install vale-mcp@vale-mcp`.
-
-### Claude plugin directory
-
-[Publishing guide](https://claude.com/docs/directory/publish) ·
-[checklist](https://claude.com/docs/plugins/pre-submission-checklist.md).
-Needs a paid Claude plan. `.mcpb` files are no longer accepted here.
-
-- [ ] Go to <https://claude.ai/directory/manage>, "Submit new", "Plugin bundle".
-- [ ] Pick the repo, plugin folder and release tag, then validate.
-- [ ] Fill in listing details, data handling and compliance (contact email).
-- [ ] Submit and wait for review.
 
 ### Gemini CLI / Antigravity (postponed 2026-12-11)
 
@@ -120,3 +92,16 @@ docs pages returned 404, so this is unconfirmed.
       Windows clients need `cmd /c npx`.
 - [ ] Claude Desktop finding a Homebrew `vale` on another Mac.
 - [ ] Codex, Cursor and Zed config formats against the live apps.
+
+## Deprecation (2026-12-15)
+
+- [ ] Merge the deprecation PR and release it (npm readme and registry entry
+      show the notice).
+- [ ] `npm deprecate vale-mcp "Deprecated: Vale 3.31+ has a built-in MCP server. Run 'vale mcp' instead."`
+      (all versions; needs an npm login).
+- [ ] MCP Registry: set `io.github.ChrisChinchilla/vale-mcp` to `deprecated`.
+- [ ] Edit the GitHub release notes of the latest release to say it is deprecated.
+- [ ] Update the GitHub repository description.
+- [ ] Glama already lists the repo (<https://glama.ai/mcp/servers/ChrisChinchilla/Vale-MCP>).
+      Claim it, then remove it or leave it to follow the archived repo.
+- [ ] Archive the GitHub repository (read-only; do last).

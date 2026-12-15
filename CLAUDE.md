@@ -1,5 +1,7 @@
 # Vale MCP Server
 
+**Deprecated (2026-12-15):** Vale 3.31 has a built-in `vale mcp`. Maintenance only; see `.claude/history.md`.
+
 MCP (Model Context Protocol) server that exposes [Vale](https://vale.sh/) prose
 linting to AI coding assistants (Claude Desktop, Cursor, etc.) over stdio.
 
@@ -25,16 +27,14 @@ linting to AI coding assistants (Claude Desktop, Cursor, etc.) over stdio.
 
 - `packaging/metadata.json` is the only hand-edited source for manifests;
   `scripts/build-packages.mjs` spawns the **built** server, reads its tools and
-  prompts over MCP, and writes the committed manifests (`.claude-plugin/`,
-  `.cursor-plugin/`, `.codex-plugin/`, `mcp.json`, `commands/`,
+  prompts over MCP, and writes the committed manifests (`.cursor-plugin/`, `.codex-plugin/`, `mcp.json`, `commands/`,
   `gemini-extension.json`, `GEMINI.md`, `server.json`,
   `glama.json`). Never edit those by hand; run `npm run package`.
   `npm version` runs it automatically (`version` script). CI and
   `test/packaging.test.mjs` fail if they are stale.
-- The Claude plugin lives in `plugin/` (only its `README.md` and icon are
-  hand-written) and pins the last stable version, as the Claude directory
-  requires; a prerelease bump leaves the pin alone. Cursor, Codex and Gemini
-  launch `vale-mcp@latest`. `server.json` pins the version for the registry.
+- Cursor, Codex and Gemini launch `vale-mcp@latest`. `server.json` pins the version
+  for the registry. There is no Claude plugin any more (removed when the project
+  was deprecated).
 - The `.mcpb` is built in `dist/` (gitignored) by `npm run package:mcpb` and
   uploaded by the `mcpb` job in `publish.yml`; the `registry` job publishes
   `server.json` for stable releases only.
