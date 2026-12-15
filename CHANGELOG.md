@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased
+## Version 0.4.1 - Deprecated in favour of `vale mcp` (2026-12-15)
 
-### Changed
+### Deprecated
 
-- The Claude plugin moved to `plugin/` and runs the server version it was
-  released with instead of `@latest`.
+- Vale 3.31 and later has a built-in MCP server (`vale mcp`), so Vale MCP is
+  deprecated and no longer maintained. The server prints a notice on start and
+  sends it to clients as its instructions.
+
+### Removed
+
+- The Claude Code plugin and marketplace entry (`plugin/`,
+  `.claude-plugin/`). It was never released. Use `vale mcp` instead.
 
 ## Version 0.4.0 - Packages for more clients and config discovery fixes (2026-12-07)
 

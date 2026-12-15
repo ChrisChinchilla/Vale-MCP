@@ -3,9 +3,9 @@
   "id": "vale-mcp",
   "serverKey": "vale",
   "displayName": "Vale",
-  "shortDescription": "Prose linting with Vale for AI assistants",
-  "registryDescription": "Lint prose with Vale (vale.sh) from AI assistants: check files, text and folders.",
-  "longDescription": "Exposes the Vale prose linter to AI assistants over MCP. Check files, directories or pasted text against your style guide, explain rules, and sync style packages. Requires the Vale CLI (3.0 or later) to be installed.",
+  "shortDescription": "Deprecated: Vale now has a built-in MCP server (`vale mcp`)",
+  "registryDescription": "Deprecated: use the built-in `vale mcp` server in Vale 3.31 or later instead.",
+  "longDescription": "Deprecated and no longer maintained. Vale 3.31 and later has a built-in MCP server: run `vale mcp`. This package exposed the Vale prose linter to AI assistants over MCP.",
   "author": { "name": "Chris Chinchilla", "url": "https://github.com/ChrisChinchilla" },
   "homepage": "https://github.com/ChrisChinchilla/Vale-MCP",
   "repository": { "url": "https://github.com/ChrisChinchilla/Vale-MCP", "source": "github" },
@@ -17,7 +17,6 @@
   "npmPackage": "vale-mcp",
   "command": "npx",
   "args": ["-y", "vale-mcp@latest"],
-  "claudeCategory": "development",
   "env": [
     {
       "name": "VALE_CONFIG_PATH",
@@ -32,5 +31,5 @@
       "type": "string"
     }
   ],
-  "context": "Vale MCP exposes the Vale prose linter. Call `vale_status` first if a Vale tool fails (Vale must be installed). Use `check_file`, `check_directory` or `check_text` to lint, `list_rules` and `explain_rule` to understand a rule, and `vale_sync` to download style packages declared in `.vale.ini`. Fix issues with minimal edits that keep the author's meaning and voice."
+  "context": "Vale MCP is deprecated. Prefer the built-in `vale mcp` server (Vale 3.31 or later). Vale MCP exposes the Vale prose linter. Call `vale_status` first if a Vale tool fails (Vale must be installed). Use `check_file`, `check_directory` or `check_text` to lint, `list_rules` and `explain_rule` to understand a rule, and `vale_sync` to download style packages declared in `.vale.ini`. Fix issues with minimal edits that keep the author's meaning and voice."
 }

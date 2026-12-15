@@ -35,6 +35,10 @@ after(async () => {
   await client.close();
 });
 
+test("tells clients the server is deprecated", () => {
+  assert.match(client.getInstructions() ?? "", /deprecated.*vale mcp/i);
+});
+
 test("lists all tools with filter inputs", async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(

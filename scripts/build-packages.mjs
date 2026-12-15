@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates every distribution manifest (Claude Code/Cursor/Codex plugins, Gemini
+// Generates every distribution manifest (Cursor/Codex plugins, Gemini
 // extension, MCP Registry, Glama, MCPB) from ONE place:
 //   - packaging/metadata.json  (names, links, env vars)
 //   - package.json             (version)
@@ -21,10 +21,6 @@ const pkg = read("package.json");
 const meta = read("packaging/metadata.json");
 const version = pkg.version;
 const isPrerelease = version.includes("-");
-// The Claude plugin directory rejects "@latest", so plugin/ pins the last stable
-// release: a prerelease keeps whatever is already pinned.
-const claudeManifest = "plugin/.claude-plugin/plugin.json";
-const claudeVersion = isPrerelease && fs.existsSync(path.join(root, claudeManifest)) ? read(claudeManifest).version : version;
 
 /** Ask the built server what it exposes, so manifests can never drift from the code. */
 async function introspect() {
@@ -55,7 +51,7 @@ async function introspect() {
   }
 }
 
-const commandDirs = ["commands", "plugin/commands"];
+const commandDirs = ["commands"];
 const json = (o) => JSON.stringify(o, null, 2) + "\n";
 const kebab = (s) => s.replaceAll("_", "-");
 const author = meta.author;
@@ -63,38 +59,6 @@ const author = meta.author;
 function build({ tools, prompts }) {
   const files = new Map();
   const mcpServers = { [meta.serverKey]: { command: meta.command, args: meta.args } };
-
-  // Claude Code plugin (self-contained in plugin/) + marketplace
-  files.set(claudeManifest, json({
-    name: meta.id,
-    version: claudeVersion,
-    description: meta.shortDescription,
-    author: { name: author.name, url: author.url },
-    homepage: meta.homepage,
-    repository: meta.repository.url,
-    license: meta.license,
-    keywords: meta.keywords,
-    mcpServers: "./mcp.json",
-  }));
-  files.set(".claude-plugin/marketplace.json", json({
-    name: meta.id,
-    description: meta.shortDescription,
-    owner: { name: author.name, url: author.url },
-    plugins: [{
-      name: meta.id,
-      source: "./plugin",
-      description: meta.shortDescription,
-      version: claudeVersion,
-      category: meta.claudeCategory,
-      keywords: meta.keywords,
-      homepage: meta.homepage,
-    }],
-  }));
-
-  files.set("plugin/mcp.json", json({
-    mcpServers: { [meta.serverKey]: { command: meta.command, args: ["-y", `${meta.npmPackage}@${claudeVersion}`] } },
-  }));
-  files.set("plugin/LICENSE", fs.readFileSync(path.join(root, "LICENSE"), "utf8"));
 
   // MCP server definition shared by the Codex and Cursor plugins. Deliberately not
   // ".mcp.json": Claude Code would also load that as this repo's own project config.

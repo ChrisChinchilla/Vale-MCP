@@ -1,14 +1,21 @@
 # Vale MCP Server
 
+> **Deprecated.** Vale 3.31 has a built-in MCP server, so this project is no
+> longer maintained. Run `vale mcp --help` to check that your Vale has it, then
+> use it instead. It is experimental. Its tools are `lint_text` (takes `path` or
+> `text`), `list_rules`, `explain_rule`, `sync` and some for writing rules.
+>
+> To migrate, change your client's MCP config from command `npx` with argument
+> `vale-mcp@latest` to command `vale` with argument `mcp`. `vale mcp` reads
+> `VALE_CONFIG_PATH`, so set it if your client doesn't start servers in your
+> project. There is no `check_file`, `check_directory`, `check_text` or
+> `vale_status` under those names. Details: <https://vale.sh>.
+
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that integrates [Vale](https://vale.sh/) prose linting into AI coding assistants like Claude Desktop, Cursor, and other MCP-compatible tools.
 
 ## Overview
 
 This MCP server provides AI assistants with the ability to check files for style and grammar issues using Vale's powerful linting engine. It automatically discovers Vale configuration files and provides formatted, actionable feedback about writing quality.
-
-## Quick install
-
-[<img src="https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF" alt="Install in VS Code">](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vale%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522vale-mcp%2540latest%2522%255D%257D) [<img alt="Install in VS Code Insiders" src="https://img.shields.io/badge/VS_Code_Insiders-VS_Code_Insiders?style=flat-square&label=Install%20Server&color=24bfa5">](https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vale%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522vale-mcp%2540latest%2522%255D%257D) [<img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor">](https://cursor.com/install-mcp?name=Vale&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyJ2YWxlLW1jcEBsYXRlc3QiXX0=)
 
 ## Features
 
@@ -27,10 +34,11 @@ This MCP server provides AI assistants with the ability to check files for style
 
 ## Ways to install
 
+Kept for existing users. New installs should use `vale mcp`.
+
 | Client | How | Details |
 | --- | --- | --- |
 | Claude Desktop | `.mcpb` extension, or config file | [Claude Desktop](#claude-desktop) |
-| Claude Code, Claude Cowork | Plugin | [Claude plugin](#claude-plugin) |
 | Gemini CLI / Antigravity | Coming soon | [Gemini CLI and Antigravity](#gemini-cli-and-antigravity) |
 | Cursor | Install badge or config file | [Cursor](#cursor) |
 | VS Code | Install badge or settings | [VS Code](#vs-code-github-copilot) |
@@ -151,19 +159,6 @@ Both settings are optional:
 - **Allowed folders:** limits which folders can be linted (see [Restricting file access](#restricting-file-access)).
 
 To build the bundle yourself (macOS, Linux or Windows), run `npm ci` and `npm run package:mcpb`. The file appears in `dist/`.
-
-### Claude plugin
-
-In Claude Code:
-
-```bash
-/plugin marketplace add ChrisChinchilla/Vale-MCP
-/plugin install vale-mcp@vale-mcp
-```
-
-This adds the MCP server plus the `/vale-mcp:fix-style-issues`, `/vale-mcp:review-text` and `/vale-mcp:explain-style-rule` commands. The plugin runs the server version it was released with ([details](plugin/README.md)).
-
-Plugins with a local server also load in Claude Cowork sessions that run on your computer. They don't run in claude.ai chat.
 
 ### Gemini CLI and Antigravity
 
@@ -590,7 +585,7 @@ Vale-MCP/
 └── readme.md           # This file
 ```
 
-Plugin, extension and registry files are generated from `packaging/metadata.json`,
+Extension, plugin and registry files are generated from `packaging/metadata.json`,
 `package.json` and the built server. Don't edit them by hand: run
 `npm run package` (`npm run package:check` fails if they're out of date).
 Outstanding work is tracked in [ROADMAP.md](ROADMAP.md) and

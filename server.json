@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.ChrisChinchilla/vale-mcp",
-  "description": "Lint prose with Vale (vale.sh) from AI assistants: check files, text and folders.",
+  "description": "Deprecated: use the built-in `vale mcp` server in Vale 3.31 or later instead.",
   "repository": {
     "url": "https://github.com/ChrisChinchilla/Vale-MCP",
     "source": "github"
   },
-  "version": "0.4.0",
+  "version": "0.4.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "vale-mcp",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
